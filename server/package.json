@@ -12,8 +12,10 @@
   "license": "MIT",
   "dependencies": {
     "@acrool/js-utils": "^3.2.25",
+    "@types/msgpack-lite": "^0.1.11",
     "cors": "^2.8.5",
     "express": "^4.18.2",
+    "msgpack-lite": "^0.1.26",
     "ngrok": "^5.0.0-beta.2",
     "ulid": "^3.0.1"
   },

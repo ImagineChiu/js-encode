@@ -1,12 +1,12 @@
 import { Router } from 'express';
-import {SSEController} from '../controllers/SSEController';
+import {APIController} from '../controllers/APIController';
 import {objectKeys} from "@acrool/js-utils/object";
 
 const router = Router();
 
 // 處理動態路由和靜態路由
-objectKeys(SSEController).forEach(path => {
-    const config = SSEController[path];
+objectKeys(APIController).forEach(path => {
+    const config = APIController[path];
     if(config){
         router[config.method](path, config.func);
     }
