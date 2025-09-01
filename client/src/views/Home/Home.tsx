@@ -46,7 +46,30 @@ const Home = () => {
             }
         };
 
+        const fetchBase64Data = async () => {
+            try {
+                const response = await fetch('http://localhost:8081/api/startGameWithBase64', {method:'post'});
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const base64Data = result.data;
+
+                const decodedString = atob(base64Data);
+                const decodedData = JSON.parse(decodedString);
+
+                console.log('Decoded Base64 data:', decodedData);
+
+
+            } catch (error) {
+                console.error('Error fetching Base64 data:', error);
+            }
+        };
+
         fetchData();
+        fetchBase64Data();
     }, []);
 
     return (
