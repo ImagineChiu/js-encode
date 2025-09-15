@@ -1,19 +1,12 @@
-# NodeJs + React + SSE
+# NodeJs + React (加密 / 解密 方式測試)
 
 
 
 ## Features
 
-- SSE
-- use eventSource vs fetch
-- use docker run redis
+- Base64
+- Msgpack 二進位
 
-
-## Config
-
-Setting API Config
-
-> client/src/providers/SSEProvider/config.ts
 
 
 ## Install
@@ -26,10 +19,6 @@ yarn install
 ## Usage
 
 step1. run redis server
-```bash
-cd server
-docker-compose up -d
-```
 
 step2. run node server
 
