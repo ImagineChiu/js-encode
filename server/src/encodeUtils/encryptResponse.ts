@@ -1,4 +1,5 @@
 import * as crypto from 'crypto';
+import * as zlib from 'zlib';
 
 // 共用祕鑰（正式環境請用 KMS/環境變數）
 const SECRET = process.env.SECRET || "your-32+chars_secret_here";
@@ -56,9 +57,9 @@ function calculateHMAC(macKey: Buffer, version: number, salt: Buffer, iv: Buffer
 }
 
 /**
- * 完整的加密響應函數 - 使用鹽值加密（移除洗牌機制）
+ * 完整的加密響應函數 - JWT風格的點分隔格式
  * @param plainObj 要加密的原始物件
- * @returns 加密後的響應物件
+ * @returns JWT風格的加密字串: salt.iv.ciphertext.mac
  */
 export function encryptResponse(plainObj: any) {
     const salt = crypto.randomBytes(16);
@@ -72,15 +73,14 @@ export function encryptResponse(plainObj: any) {
     // 2. AES-256-CBC 基礎加密
     const ciphertext = encryptWithAES(plaintext, encKey, iv);
 
-    // 3. HMAC 完整性驗證
-    const mac = calculateHMAC(macKey, 1, salt, iv, ciphertext);
+    // 3. HMAC 完整性驗證（不包含版本號）
+    const mac = crypto
+        .createHmac('sha256', macKey)
+        .update(salt)
+        .update(iv)
+        .update(ciphertext)
+        .digest('hex');
 
-    return {
-        v: 1,
-        salt: b64(salt),
-        iv: b64(iv),
-        ct: b64(ciphertext),
-        mac,
-        junk: crypto.randomBytes(7).toString('hex'),
-    };
+    // 返回 JWT 風格的點分隔格式: salt.iv.ciphertext.mac
+    return `${b64(salt)}.${b64(iv)}.${b64(ciphertext)}.${mac}`;
 }

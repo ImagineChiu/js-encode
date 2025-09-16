@@ -4,16 +4,16 @@ const CryptoJS = require('crypto-js');
 // 配置 - 需要與服務端一致
 const SECRET = "your-32+chars_secret_here";
 
-function decryptResponse(encryptedPayload) {
+function decryptResponse(encryptedToken) {
     try {
-        const { v, salt, iv, ct, mac } = encryptedPayload;
-
-        console.log('加密參數:', { v, saltLen: salt.length, ivLen: iv.length, ctLen: ct.length });
-
-        // 驗證版本
-        if (v !== 1) {
-            throw new Error('不支援的版本');
+        // 解析 JWT 風格的點分隔格式: salt.iv.ciphertext.mac
+        const parts = encryptedToken.split('.');
+        if (parts.length !== 4) {
+            throw new Error('無效的加密格式，應為 salt.iv.ciphertext.mac');
         }
+
+        const [salt, iv, ct, mac] = parts;
+        console.log('加密參數:', { saltLen: salt.length, ivLen: iv.length, ctLen: ct.length, macLen: mac.length });
 
         // Base64 解碼
         const saltBytes = CryptoJS.enc.Base64.parse(salt);
@@ -30,9 +30,8 @@ function decryptResponse(encryptedPayload) {
         const encKey = CryptoJS.lib.WordArray.create(derived.words.slice(0, 8));
         const macKey = CryptoJS.lib.WordArray.create(derived.words.slice(8, 16));
 
-        // MAC驗證
-        const versionByte = CryptoJS.lib.WordArray.create([0x01000000], 1);
-        const macData = versionByte.concat(saltBytes).concat(ivBytes).concat(ctBytes);
+        // MAC驗證（不包含版本號）
+        const macData = saltBytes.concat(ivBytes).concat(ctBytes);
         const calculatedMac = CryptoJS.HmacSHA256(macData, macKey).toString();
 
         console.log('MAC驗證 - 期望:', mac);
@@ -60,9 +59,18 @@ function decryptResponse(encryptedPayload) {
             throw new Error('解密結果為空');
         }
 
-        // 轉換為UTF-8字符串
-        const decryptedText = decrypted.toString(CryptoJS.enc.Utf8);
-        console.log('解密文本前100字符:', decryptedText.substring(0, 100));
+        // 轉換為字節數組
+        const decryptedBytes = [];
+        for (let i = 0; i < decrypted.sigBytes; i++) {
+            decryptedBytes.push((decrypted.words[Math.floor(i/4)] >>> (24 - (i%4)*8)) & 0xFF);
+        }
+
+        // 使用 pako 解壓縮 gzip
+        const pako = require('pako');
+        const decompressed = pako.ungzip(new Uint8Array(decryptedBytes));
+        const decryptedText = new TextDecoder('utf-8').decode(decompressed);
+
+        console.log('解密並解壓縮後的文本前100字符:', decryptedText.substring(0, 100));
 
         if (!decryptedText || decryptedText.length === 0) {
             throw new Error('解密結果為空字符串');
