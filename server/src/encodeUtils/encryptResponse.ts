@@ -10,6 +10,13 @@ console.log('SECRET', SECRET);
 const b64 = (buf: Buffer): string => Buffer.from(buf).toString('base64');
 const hex = (buf: Buffer): string => Buffer.from(buf).toString('hex');
 
+/**
+ *  1. AES-256-CBC 基礎加密
+ *  2. PBKDF2 密鑰衍生
+ *  3. 三段分割洗牌混淆
+ *  4. HMAC 完整性驗證
+ * @param plainObj
+ */
 export function encryptResponse(plainObj: any) {
     const salt = crypto.randomBytes(16);
     const iv   = crypto.randomBytes(16);
