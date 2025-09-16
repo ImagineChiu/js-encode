@@ -11,51 +11,76 @@ const b64 = (buf: Buffer): string => Buffer.from(buf).toString('base64');
 const hex = (buf: Buffer): string => Buffer.from(buf).toString('hex');
 
 /**
- *  1. AES-256-CBC 基礎加密
- *  2. PBKDF2 密鑰衍生
- *  3. 三段分割洗牌混淆
- *  4. HMAC 完整性驗證
- * @param plainObj
+ * 1. PBKDF2 密鑰衍生 - 從主密鑰衍生出加密密鑰和 MAC 密鑰
+ * @param secret 主密鑰
+ * @param salt 隨機鹽值
+ * @returns 包含加密密鑰和 MAC 密鑰的物件
+ */
+function deriveKeys(secret: string, salt: Buffer): { encKey: Buffer; macKey: Buffer } {
+    const derived = crypto.pbkdf2Sync(secret, salt, 100000, 64, 'sha256');
+    const encKey = derived.subarray(0, 32);
+    const macKey = derived.subarray(32, 64);
+    return { encKey, macKey };
+}
+
+/**
+ * 2. AES-256-CBC 基礎加密 - 使用 AES-256-CBC 模式加密資料
+ * @param plaintext 要加密的明文資料
+ * @param encKey 加密密鑰
+ * @param iv 初始化向量
+ * @returns 加密後的密文
+ */
+function encryptWithAES(plaintext: Buffer, encKey: Buffer, iv: Buffer): Buffer {
+    const cipher = crypto.createCipheriv('aes-256-cbc', encKey, iv);
+    return Buffer.concat([cipher.update(plaintext), cipher.final()]);
+}
+
+
+/**
+ * 4. HMAC 完整性驗證 - 計算訊息驗證碼確保資料完整性
+ * @param macKey MAC 密鑰
+ * @param version 版本號
+ * @param salt 鹽值
+ * @param iv 初始化向量
+ * @param ciphertext 密文
+ * @returns HMAC 驗證碼
+ */
+function calculateHMAC(macKey: Buffer, version: number, salt: Buffer, iv: Buffer, ciphertext: Buffer): string {
+    return crypto
+        .createHmac('sha256', macKey)
+        .update(Buffer.from([version]))
+        .update(salt)
+        .update(iv)
+        .update(ciphertext)
+        .digest('hex');
+}
+
+/**
+ * 完整的加密響應函數 - 使用鹽值加密（移除洗牌機制）
+ * @param plainObj 要加密的原始物件
+ * @returns 加密後的響應物件
  */
 export function encryptResponse(plainObj: any) {
     const salt = crypto.randomBytes(16);
-    const iv   = crypto.randomBytes(16);
+    const iv = crypto.randomBytes(16);
 
-    const derived = crypto.pbkdf2Sync(SECRET, salt, 100000, 64, 'sha256');
-    const encKey  = derived.subarray(0, 32);
-    const macKey  = derived.subarray(32, 64);
+    // 1. PBKDF2 密鑰衍生
+    const { encKey, macKey } = deriveKeys(SECRET, salt);
 
     const plaintext = Buffer.from(JSON.stringify(plainObj), 'utf8');
 
-    const cipher = crypto.createCipheriv('aes-256-cbc', encKey, iv);
-    const ctBuf  = Buffer.concat([cipher.update(plaintext), cipher.final()]);
+    // 2. AES-256-CBC 基礎加密
+    const ciphertext = encryptWithAES(plaintext, encKey, iv);
 
-    // parts、perm 和 shuffled 都加上類型註解
-    const parts: Buffer[] = [];
-    const seg = Math.ceil(ctBuf.length / 3);
-    for (let i = 0; i < 3; i++) {
-        parts.push(ctBuf.subarray(i * seg, Math.min((i + 1) * seg, ctBuf.length)));
-    }
-
-    const perm: number[] = [0, 1, 2].sort(() => Math.random() - 0.5);
-    const shuffled: Buffer[] = perm.map((i) => parts[i] as Buffer);
-    const ctShuffled = Buffer.concat(shuffled);
-
-    const mac = crypto
-        .createHmac('sha256', macKey)
-        .update(Buffer.from([1]))  // v
-        .update(salt)
-        .update(iv)
-        .update(ctShuffled)
-        .digest('hex');
+    // 3. HMAC 完整性驗證
+    const mac = calculateHMAC(macKey, 1, salt, iv, ciphertext);
 
     return {
         v: 1,
         salt: b64(salt),
         iv: b64(iv),
-        ct: b64(ctShuffled),
+        ct: b64(ciphertext),
         mac,
-        perm,
         junk: crypto.randomBytes(7).toString('hex'),
     };
 }
