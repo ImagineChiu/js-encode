@@ -4,13 +4,19 @@
 
 ## 功能特性
 
-- ✅ 基於 Hono 框架的輕量級 API
-- ✅ Server-Sent Events (SSE) 實時通信
-- ✅ 部署到 Cloudflare Workers
-- ✅ TypeScript 支援
-- ✅ CORS 配置
-- ✅ 用戶連接管理
-- ✅ 修復 Cloudflare Workers 環境的 SSE 實現
+
+簡化後的流程：
+1. JSON 序列化
+2. AES-256-CBC 加密
+3. XOR 混淆
+4. HMAC 驗證
+
+前端解密：
+1. 解析5個部分格式
+2. HMAC 驗證
+3. XOR 反混淆
+4. AES 解密
+5. JSON 解析
 
 ## API 端點
 
