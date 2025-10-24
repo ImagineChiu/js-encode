@@ -22,11 +22,11 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 
-app.use('/api', apiRouter);
+app.use('/', apiRouter);
 
-app.get('/', (req, res) => {
-    res.send('Hello World!');
-});
+// app.get('/', (req, res) => {
+//     res.send('Hello World!');
+// });
 
 app.listen(PORT, async () => {
     console.log(`App listening on http://localhost:${PORT}`);

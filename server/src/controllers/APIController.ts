@@ -9,10 +9,10 @@ interface IRoute {
 }
 
 export const APIController: Record<string, IRoute> = {
+    '/': {method: 'get', func: getStartGameWithPoc},
     '/startGame': {method: 'post', func: postStartGame},
     '/startGameWithMsgPack': {method: 'post', func: postStartGameWithMsgPack},
     '/startGameWithBase64': {method: 'post', func: postStartGameWithBase64},
-    '/startGameWithPoc': {method: 'post', func: postStartGameWithPoc},
 }
 
 
@@ -55,12 +55,10 @@ async function postStartGameWithBase64(req: Request, res: Response) {
 /**
  * 使用 Base64
  */
-async function postStartGameWithPoc(req: Request, res: Response) {
+async function getStartGameWithPoc(req: Request, res: Response) {
 
     res.json({
-        returnObject: {
-            payload: encryptResponse(data.returnObject)
-        },
+        payload: encryptResponse(data.returnObject)
     });
 }
 
