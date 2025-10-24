@@ -1,0 +1,23 @@
+<app-boundary [orientationMode]="'portrait'" *ngIf="PopupData">
+    <div class="dialog-group">
+        <div class="dialog-head"></div>
+        <div class="dialog-body">
+            <div class="content">
+                <div class="message-wrapper">
+                    <div class="error-msg">{{PopupData.message}}</div>
+                    <div class="error-code">
+                        <span *ngIf="PopupData.code | isNotEmpty">
+                           {{ "("+PopupData.code +")"}}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="button-group" *ngIf="PopupData.buttons | isNotEmpty">
+                    <button class="reload-btn " *ngFor="let item of PopupData.buttons" (click)="item?.onClick()">
+                        {{item.text}}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</app-boundary>

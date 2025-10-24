@@ -1,0 +1,122 @@
+// check support device-vh
+@use "sass:math";
+@use "variables";
+@use "responsive";
+
+// Import required mixins from responsive
+@mixin supports-dv {
+  @supports (width: 100dvh) {
+    @content;
+  }
+}
+@mixin not-supports-dv {
+  @supports not (width: 100dvh) {
+    @content;
+  }
+}
+
+// Import required function from responsive
+@function responsive-size-by-px($px, $unit: 'v', $isLandscape: false, $isMax: false) {
+  $w: math.div($px, 5.4);
+  @return responsive-size-by-vw($w, $unit, $isLandscape, $isMax);
+}
+
+@function responsive-size-by-vw($w, $unit: 'v', $isLandscape: false, $isMax: false) {
+  @if ($isLandscape) {
+    @if ($isMax) {
+      @return max(vw($w, $unit), vh($w, $unit) * variables.$design-height / variables.$design-width);
+    } @else {
+      @return min(vw($w, $unit), vh($w, $unit) * variables.$design-height / variables.$design-width);
+    }
+  } @else {
+    @if ($isMax) {
+      @return max(vw($w, $unit), vh($w, $unit) * variables.$design-width / variables.$design-height);
+    } @else {
+      @return min(vw($w, $unit), vh($w, $unit) * variables.$design-width / variables.$design-height);
+    }
+  }
+}
+
+
+
+// use vw, vh or dvw, dvh
+@function vw($w) {
+    @return #{$w}#{variables.$vw-unit};
+}
+@function vh($h) {
+    @return #{$h}#{variables.$vh-unit};
+}
+
+
+
+@mixin setProperty($property, $value) {
+  @include supports-dv {
+    #{$property}: responsive-size-by-px($value, 'dv');
+  }
+  @include not-supports-dv {
+    #{$property}: responsive-size-by-px($value, 'v');
+  }
+}
+
+// 響應式尺寸 mixin 版本 (包含 supports-dv 判斷)
+@mixin px2vw($property, $px) {
+  $layout-width-num: variables.$design-width;  // 375
+  $layout-height-num: variables.$design-height;  // 667
+
+  $vw-value: math.div($px, $layout-width-num) * 100;   // 70/375*100
+  $vh-value: math.div($px, $layout-height-num) * 100;  // 70/667*100
+
+  @include supports-dv {
+    #{$property}: min(#{$vw-value}dvw, #{$vh-value}dvh);
+  }
+  @include not-supports-dv {
+    #{$property}: min(#{$vw-value}vw, #{$vh-value}vh);
+  }
+}
+
+// 單一屬性響應式 mixin (你想要的語法)
+@mixin height($px) {
+  @include px2vw(height, $px);
+}
+
+@mixin width($px) {
+  @include px2vw(width, $px);
+}
+
+@mixin padding-left($px) {
+  @include px2vw(padding-left, $px);
+}
+
+@mixin padding-right($px) {
+  @include px2vw(padding-right, $px);
+}
+
+@mixin padding-top($px) {
+  @include px2vw(padding-top, $px);
+}
+
+@mixin padding-bottom($px) {
+  @include px2vw(padding-bottom, $px);
+}
+
+// 響應式尺寸函數 (自動適應直式/橫式)
+// 使用 CSS 變數來獲取當前模式下的設計基準寬度
+// Portrait: --design-base-width = 375
+// Landscape: --design-base-width = 667
+@function px2vw($px) {
+  @return calc(#{$px} * var(--px2vw-ratio));
+}
+
+// 原始的 px2vw 函數 (不受 boundary 限制，直接基於 viewport)
+@function px2vw-unbounded($px) {
+  $layout-width-num: variables.$design-width;   // 375
+  $layout-height-num: variables.$design-height; // 667
+
+  $vw-value: math.div($px, $layout-width-num) * 100;   // 70/375*100 = 18.666667
+  $vh-value: math.div($px, $layout-height-num) * 100;  // 70/667*100 = 10.494948
+
+  @return unquote("min(#{$vw-value}#{variables.$vw-unit}, #{$vh-value}#{variables.$vw-unit})");
+}
+
+
+

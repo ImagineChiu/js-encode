@@ -1,0 +1,305 @@
+<div class="h-screen flex bg-gray-100">
+    <!-- Left Panel: Editor -->
+    <div class="flex flex-col flex-1 p-6 min-w-0 overflow-x-hidden">
+        <!-- Header with Load Button -->
+        <div class="mb-4 flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-1">HELP HTML Tool</h2>
+                <p class="text-sm text-gray-600">Paste your Figma to Code HTML below</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <button
+                    (click)="downloadHtml()"
+                    [disabled]="!htmlContent"
+                    class="px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" [attr.stroke-width]="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Download
+                </button>
+                <input
+                    #fileInput
+                    type="file"
+                    accept=".html,.htm"
+                    (change)="loadHtmlFile($event)"
+                    class="hidden"
+                />
+                <button
+                    (click)="fileInput.click()"
+                    class="px-4 py-2 bg-gray-600 text-white font-semibold rounded-lg hover:bg-gray-700 transition-colors flex items-center gap-2"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" [attr.stroke-width]="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                    </svg>
+                    Load
+                </button>
+            </div>
+        </div>
+
+        <!-- File Info Display -->
+        <div *ngIf="fileInfo" class="mb-3 p-3 bg-white rounded-lg border border-gray-300">
+            <div class="flex gap-6">
+                <!-- Left: Basic Info -->
+                <div class="flex-1">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-2">File Information</h3>
+                    <div class="space-y-1 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">File Name:</span>
+                            <span class="font-medium text-gray-800">{{ fileInfo.fileName }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">File Size:</span>
+                            <span class="font-medium text-gray-800">{{ fileInfo.fileSize }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Data Layer:</span>
+                            <span class="font-medium text-blue-600">{{ fileInfo.dataLayerName }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Fonts:</span>
+                            <span class="font-medium text-gray-800">{{ fileInfo.fontFamilies.join(', ') }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Last Update:</span>
+                            <span class="font-medium text-gray-800">{{ fileInfo.lastUpdate }}</span>
+                        </div>
+                    </div>
+
+
+                </div>
+
+                <!-- Right: Statistics -->
+                <div class="flex-1 border-l pl-6">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-2">Statistics</h3>
+                    <div class="flex gap-6">
+                        <!-- Data Layer Info -->
+                        <div class="flex-1 space-y-1 text-xs">
+                            <p class="font-semibold text-blue-700 mb-1">Data Layer</p>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Required:</span>
+                                <span class="font-medium text-green-600">{{ existingDataLayers.length }}/{{ dataLayerChecks.length }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Missing:</span>
+                                <span class="font-medium text-red-600">{{ missingDataLayers.length }}</span>
+                            </div>
+                        </div>
+                        <!-- Error Info -->
+                        <div class="flex-1 space-y-1 text-xs">
+                            <p class="font-semibold text-red-700 mb-1">Errors</p>
+                            <label class="flex items-center gap-2 cursor-pointer" title="單div不可使用 Fixed height 固定高度 (建議改用 Hug content 或 Fill container)">
+                                <input
+                                    type="checkbox"
+                                    [(ngModel)]="showErrorTypes.fixedHeight"
+                                    class="w-3 h-3 cursor-pointer"
+                                >
+                                <div class="flex justify-between flex-1">
+                                    <span class="text-gray-600">Fixed Height (H):</span>
+                                    <span class="font-medium text-orange-600">{{ heightErrorCount }}</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer" title="外層 div尺寸必須 ≥ 下層img尺寸 (建議外層 fixed height, 內層圖片 Fill container)">
+                                <input
+                                    type="checkbox"
+                                    [(ngModel)]="showErrorTypes.imgSizeMismatch"
+                                    class="w-3 h-3 cursor-pointer"
+                                >
+                                <div class="flex justify-between flex-1">
+                                    <span class="text-gray-600">Img Size Mismatch(S):</span>
+                                    <span class="font-medium text-teal-600">{{ sizeMismatchErrorCount }}</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer" title="不可使用 Clip content">
+                                <input
+                                    type="checkbox"
+                                    [(ngModel)]="showErrorTypes.overflowHidden"
+                                    class="w-3 h-3 cursor-pointer"
+                                >
+                                <div class="flex justify-between flex-1">
+                                    <span class="text-gray-600">Overflow (O):</span>
+                                    <span class="font-medium text-purple-600">{{ overflowHiddenErrorCount }}</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer" title="命名過長超過32字符 或 包含雙引號破壞HTML">
+                                <input
+                                    type="checkbox"
+                                    [(ngModel)]="showErrorTypes.invalidDataLayer"
+                                    class="w-3 h-3 cursor-pointer"
+                                >
+                                <div class="flex justify-between flex-1">
+                                    <span class="text-gray-600">Invalid Data Layer (D):</span>
+                                    <span class="font-medium text-blue-600">{{ invalidDataLayerErrorCount }}</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Tab Panel -->
+        <div class="mb-3 border border-gray-300 rounded-lg overflow-hidden flex-1 flex flex-col">
+            <!-- Tab Buttons -->
+            <div class="flex border-b border-gray-300">
+                <button
+                    (click)="setActiveMainTab('htmlEditor')"
+                    [class]="'flex-1 px-4 py-2 font-semibold transition-colors ' +
+                             (activeMainTab === 'htmlEditor' ? 'bg-gray-50 text-gray-700 border-b-2 border-gray-700' : 'bg-gray-100 text-gray-600 hover:bg-gray-50')"
+                >
+                    HTML Editor
+                </button>
+                <button
+                    *ngIf="fileInfo"
+                    (click)="setActiveMainTab('analysis')"
+                    [class]="'flex-1 px-4 py-2 font-semibold transition-colors ' +
+                             (activeMainTab === 'analysis' ? 'bg-gray-50 text-gray-700 border-b-2 border-gray-700' : 'bg-gray-100 text-gray-600 hover:bg-gray-50')"
+                >
+                    Data Layer & Error Analysis
+                </button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="flex-1 flex flex-col overflow-hidden">
+                <!-- HTML Editor Content -->
+                <div *ngIf="activeMainTab === 'htmlEditor'" class="p-4 flex-1 flex flex-col gap-4">
+                    <textarea
+                        [(ngModel)]="htmlContent"
+                        class="flex-1 w-full p-4 border border-gray-300 rounded-lg font-mono text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        placeholder="Paste your HTML code here..."
+                    ></textarea>
+                    <button
+                        (click)="analyzeCurrentHtml()"
+                        [disabled]="!htmlContent"
+                        class="px-6 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                        </svg>
+                        Analyze HTML
+                    </button>
+                </div>
+
+                <!-- Data Layer & Error Analysis Content -->
+                <div *ngIf="activeMainTab === 'analysis' && fileInfo" class="p-4 flex-1 overflow-hidden flex flex-col">
+                    <div class="flex gap-3 items-stretch flex-1 min-h-0 min-w-0">
+                        <!-- Data Layer Checklist -->
+                        <div *ngIf="dataLayerChecks.length > 0" class="w-200 border border-blue-300 rounded-lg overflow-hidden flex flex-col flex-[0_0_auto]">
+                            <div class="px-4 py-2 bg-blue-50">
+                                <span class="text-sm font-semibold text-blue-700">Data Layer Checklist</span>
+                            </div>
+                            <div class="p-4 bg-white flex flex-col flex-1 overflow-y-auto">
+
+                                <div *ngIf="missingDataLayers.length > 0" class="mb-3 flex flex-col">
+                                    <p class="text-xs text-red-600 font-semibold mb-1">Missing ({{ missingDataLayers.length }})</p>
+                                    <div class="space-y-0.5">
+                                        <div *ngFor="let check of missingDataLayers" class="flex items-center gap-2 text-xs px-1 py-0.5">
+                                            <span class="text-red-500">✗</span>
+                                            <span class="text-gray-500 line-through">{{ check.name }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div *ngIf="existingDataLayers.length > 0" class="mb-3 flex flex-col">
+                                    <p class="text-xs text-green-600 font-semibold mb-1">Existing ({{ existingDataLayers.length }})</p>
+                                    <div class="space-y-0.5 flex-1 ">
+                                        <div *ngFor="let check of existingDataLayers"
+                                             [class]="'flex items-center gap-2 text-xs px-1 py-0.5 rounded transition-colors border ' +
+                                                      (selectedDataLayer === check.name ? 'bg-blue-100 border-blue-400 shadow-sm' : 'border-transparent hover:bg-green-50')">
+                                            <input
+                                                type="checkbox"
+                                                [(ngModel)]="check.checked"
+                                                (ngModelChange)="onDataLayerCheckChange(check)"
+                                                (click)="$event.stopPropagation()"
+                                                class="w-3 h-3 cursor-pointer">
+                                            <button
+                                                (click)="scrollToDataLayer(check.name)"
+                                                class="flex-1 text-left text-gray-700 hover:text-blue-600 transition-colors">
+                                                {{ check.name }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                            </div>
+                        </div>
+
+                        <!-- Error List -->
+                        <div *ngIf="errorList.length > 0" class="border border-red-300 rounded-lg overflow-hidden flex flex-col flex-1 min-w-0 max-w-full">
+                            <div class="px-4 py-2 bg-red-50 flex items-center justify-between min-w-0">
+                                <span class="text-sm font-semibold text-red-700">Error List ({{ filteredErrorList.length }})</span>
+                                <button
+                                    (click)="showErrorOutlines = !showErrorOutlines"
+                                    [class]="'relative inline-flex h-5 w-9 items-center rounded-full transition-colors ' +
+                                             (showErrorOutlines ? 'bg-red-600' : 'bg-gray-300')"
+                                    [attr.aria-label]="showErrorOutlines ? 'Hide error outlines' : 'Show error outlines'"
+                                >
+                                    <span
+                                        [class]="'inline-block h-4 w-4 transform rounded-full bg-white transition-transform ' +
+                                                 (showErrorOutlines ? 'translate-x-5' : 'translate-x-0.5')"
+                                    ></span>
+                                </button>
+                            </div>
+                            <div class="p-4 bg-white flex flex-col flex-1 overflow-y-auto">
+                                <button
+                                    *ngFor="let error of filteredErrorList"
+                                    (click)="scrollToError(error.id)"
+                                    [class]="'w-full max-w-full text-left px-2 py-1.5 text-xs rounded transition-colors flex items-center justify-between border min-w-0 overflow-hidden flex-[0_0_auto] ' +
+                                             (selectedErrorId === error.id ? 'bg-red-100 border-red-400 shadow-sm' : 'border-transparent hover:border-red-200 hover:bg-red-50')"
+                                >
+                                    <span class="flex items-center gap-2 flex-1 min-w-0">
+                                        <span class="font-mono font-bold flex-shrink-0"
+                                              [class.text-orange-600]="error.type === 'fixed-height'"
+                                              [class.text-purple-600]="error.type === 'overflow-hidden'"
+                                              [class.text-green-600]="error.type === 'img-size-mismatch'"
+                                              [class.text-blue-600]="error.type === 'invalid-data-layer'">
+                                            {{ error.id }}
+                                        </span>
+                                        <span class="text-gray-600 min-w-0 flex-1">
+                                            <span *ngIf="error.type === 'fixed-height'">Fixed Height ({{ error.heightValue }})</span>
+                                            <span *ngIf="error.type === 'overflow-hidden'">Overflow Hidden</span>
+                                            <span *ngIf="error.type === 'img-size-mismatch'">Img Size Mismatch ({{ error.divSize }} > {{ error.imgSize }})</span>
+                                            <div *ngIf="error.type === 'invalid-data-layer'" class="flex min-w-0">
+                                                <div class="flex-shrink-0 mr-[2px]">Invalid Data Layer</div>
+                                                (
+                                                <div class="truncate min-w-0">
+                                                    <span *ngIf="error.invalidDataLayerValue?.trim()">{{ error.invalidDataLayerValue }}</span>
+                                                    <span *ngIf="!error.invalidDataLayerValue?.trim()">is empty</span>
+                                                </div>
+                                                )
+                                            </div>
+                                        </span>
+                                    </span>
+                                    <span *ngIf="error.dataLayer" class="text-blue-600 text-xs">
+                                        {{ error.dataLayer }}
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel: Preview -->
+    <div class="flex gap-2 flex-[0_0_auto]">
+        <app-preview-panel
+            [content]="sanitizedHtml"
+            [hideRtp]="true"
+            [showErrorOutlines]="showErrorOutlines"
+            [showErrorTypes]="showErrorTypes"
+            (panelScroll)="onScroll(0)"
+        />
+        <app-preview-panel
+            [content]="sanitizedHtml"
+            [hideRtp]="false"
+            [showErrorOutlines]="showErrorOutlines"
+            [showErrorTypes]="showErrorTypes"
+            (panelScroll)="onScroll(1)"
+            (errorsDetected)="onErrorsDetected($event)"
+        />
+    </div>
+
+</div>

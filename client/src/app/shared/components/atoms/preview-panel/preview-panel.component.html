@@ -1,0 +1,22 @@
+<div class="preview-root">
+    <div class="title-layout">
+        {{hideRtp ? 'Hidden RTP':'PAYTABLE'}}
+    </div>
+    <div
+        #panelContent
+        class="preview-content"
+        [class.hidden-rtp]="hideRtp"
+        [class.hide-error-outlines]="!showErrorOutlines"
+        [class.hide-height-errors]="!showErrorTypes.fixedHeight"
+        [class.hide-img-size-mismatch-errors]="!showErrorTypes.imgSizeMismatch"
+        [class.hide-overflow-errors]="!showErrorTypes.overflowHidden"
+        [class.hide-datalayer-errors]="!showErrorTypes.invalidDataLayer"
+        [innerHTML]="content"
+        (scroll)="onScroll($event)"
+    ></div>
+
+    <div class="bottom-shadow"></div>
+    <div class="footer-layout">
+        <div class="close-btn"></div>
+    </div>
+</div>

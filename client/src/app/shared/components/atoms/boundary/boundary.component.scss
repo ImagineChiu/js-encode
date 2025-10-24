@@ -1,0 +1,94 @@
+@use "sass:math";
+@use "mixin";
+@use "awd";
+@use "variables";
+
+
+.drag-boundary {
+
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    max-width: var(--boundary-width);
+    max-height: var(--boundary-height);
+
+    aspect-ratio: math.div(variables.$design-width, variables.$design-height);
+    z-index: 1;
+    // 會蓋住遊戲
+    pointer-events: none;
+    transform-origin: center;
+
+    // 設置 CSS 變數，讓內部元素知道實際的縮放限制
+    // Portrait 模式：width 基於 layout-width (375px)，height 基於 layout-height (667px)
+    --boundary-width: min(#{awd.vw(100)}, #{awd.vh(variables.$landscape-ratio * 100)});
+    --boundary-height: min(#{awd.vh(100)}, #{awd.vw(variables.$portrait-ratio * 100)});
+    --design-base-width: #{variables.$layout-portrait-width};
+    --design-base-height: #{variables.$layout-portrait-height};
+
+    // 預算的比例變數，簡化 px2vw 計算
+    --px2vw-ratio: calc(var(--boundary-width) / var(--design-base-width));
+
+
+
+    &.landscape {
+        aspect-ratio: math.div(variables.$design-height, variables.$design-width);
+
+        // Landscape 模式：width 基於 layout-height (667px)，height 基於 layout-width (375px)
+        --boundary-width: min(#{awd.vw(100)}, #{awd.vh(variables.$portrait-ratio * 100)});
+        --boundary-height: min(#{awd.vh(100)}, #{awd.vw(variables.$landscape-ratio * 100)});
+        --design-base-width: #{variables.$layout-landscape-width};
+        --design-base-height: #{variables.$layout-landscape-height};
+    }
+
+    &.enable-debug {
+        background-color: rgba(134, 206, 230, 0.408);
+    }
+
+    &.hidden {
+        visibility: hidden;
+    }
+
+
+    @screen desktop {
+        --boundary-height: calc(100vh - env(safe-area-inset-bottom));
+
+        &.enableFrameLight {
+            &:before, &:after {
+                content: '';
+                position: absolute;
+                top: 0;
+                z-index: -1;
+
+                width: auto;
+                height: 100%;
+                aspect-ratio: 170/1080;
+                background: 100%;
+                background-image: url('/assets/images/bg-light.png');
+                background-size: cover;
+            }
+
+            &:before {
+                left: 100%;
+                transform: scale(-1);
+            }
+
+            &:after {
+                right: 100%;
+            }
+        }
+    }
+
+}
+
+
+
+.content-wrap{
+    width: 100%;
+    height: 100%;
+    &.clickable {
+        pointer-events: all;
+    }
+}

@@ -1,0 +1,83 @@
+@use 'sass:math';
+@use 'mixin';
+@use 'awd';
+@use 'variables';
+
+.dialog-group {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 95%;
+    pointer-events: auto;
+}
+
+.dialog-head {
+    background: #20252c;
+    width: 100%;
+    height: awd.px2vw(30);
+    border-radius: awd.px2vw(10) awd.px2vw(10) awd.px2vw(0) awd.px2vw(0);
+    border-bottom: 3px solid #333847;
+}
+
+.dialog-body {
+    background: rgba(24, 17, 15, 0.9);
+    width: 100%;
+    padding: awd.px2vw(15) awd.px2vw(20);
+    border-radius: awd.px2vw(0) awd.px2vw(0) awd.px2vw(10) awd.px2vw(10);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    .content {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        flex: 1;
+        font-size: awd.px2vw(12);
+        text-align: center;
+        .error-msg {
+            flex: 0 0 auto;
+        }
+
+        .message-wrapper {
+            display: flex;
+            flex-direction: column;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+
+        .error-msg,
+        .error-code {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+        }
+    }
+
+    .button-group {
+        display: flex;
+        justify-content: space-evenly;
+        flex-wrap: wrap;
+        width: 100%;
+        margin-top: awd.px2vw(10);
+    }
+
+    .reload-btn {
+        @include mixin.bg-contain;
+        background-image: url('/assets/images/btn_bet_0.png');
+        background-size: 100% 100%; /* 拉長填滿 */
+        flex: 1;
+        font-size: awd.px2vw(14);
+        font-weight: bold;
+        color: white;
+        line-height: awd.px2vw(14);
+        outline: none;
+        border: none;
+        padding: awd.px2vw(15);
+    }
+}

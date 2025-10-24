@@ -1,0 +1,29 @@
+@use "sass:math";
+
+// 基礎尺寸 (無單位數值)
+$design-width: 375;
+$design-height: 667;
+
+// 帶單位的版本 (當需要 px 單位時使用)
+$design-width-px: #{$design-width}px;
+$design-height-px: #{$design-height}px;
+
+$landscape-ratio: math.div($design-width, $design-height);
+$portrait-ratio: math.div($design-height, $design-width);
+
+// Portrait 模式的設計基準
+$layout-portrait-width: $design-width; // 375
+$layout-portrait-height: $design-height; // 667
+
+// Landscape 模式的設計基準
+$layout-landscape-width: $design-height; // 667
+$layout-landscape-height: $design-width; // 375
+
+$vw-unit: dvw !default;
+$vh-unit: dvh !default;
+
+@supports not (width: 100dvh) {
+    $vw-unit: vw;
+    $vh-unit: vh;
+}
+

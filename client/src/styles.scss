@@ -1,0 +1,77 @@
+@use "styles/variables";
+@use "styles/awd";
+@use 'styles/lib-toaster';
+@use 'styles/lib-cdk-dialog';
+@use 'styles/lib-loader';
+@use '@angular/cdk/overlay-prebuilt.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+    --vh100: calc(var(--vh, 1vh) * 100);
+    --boundary-width: #{awd.vw(100)};
+    --boundary-height: #{awd.vh(100)};
+
+    --design-base-width: #{variables.$layout-portrait-width};
+    --design-base-height: #{variables.$layout-portrait-height};
+
+    @screen landscape {
+        --design-base-width: #{variables.$layout-landscape-width};
+        --design-base-height: #{variables.$layout-landscape-height};
+    }
+}
+
+
+body{
+    background-color: #1E1E33;
+}
+
+
+
+
+body,
+html {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    font-family: MicrosoftYaHei, Helvetica, Verdana, Arial, sans-serif;
+    position: relative;
+    background-position: center center;
+    overscroll-behavior: none;
+    scrollbar-width: none;
+}
+
+
+
+html {
+    scrollbar-face-color: rgba(59, 59, 110, 1);
+    scrollbar-base-color: rgba(59, 59, 110, 1);
+    scrollbar-3dlight-color: rgba(59, 59, 110, 1);
+    scrollbar-highlight-color: rgba(59, 59, 110, 1);
+    scrollbar-track-color: #000;
+    scrollbar-arrow-color: #000;
+    scrollbar-shadow-color: rgba(59, 59, 110, 1);
+    scrollbar-dark-shadow-color: rgba(59, 59, 110, 1);
+}
+
+//::-webkit-scrollbar { width: 8px; height: 3px;}
+//::-webkit-scrollbar-button {  background-color: #666;display: none }
+//::-webkit-scrollbar-track {  background-color: #2b3035;}
+//::-webkit-scrollbar-track-piece { background-color: #2b3035;}
+//::-webkit-scrollbar-thumb { height: 50px; background-color: #1f1f1f; border-radius: 3px;}
+//::-webkit-scrollbar-corner { background-color: rgba(59, 59, 110, 1);}
+//::-webkit-resizer { background-color: #666;}
+
+
+img {
+    user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+}
+button{
+    touch-action: manipulation; // 禁用 iOS Safari 雙擊放大
+}
